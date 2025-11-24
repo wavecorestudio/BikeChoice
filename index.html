@@ -1,0 +1,3169 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="format-detection" content="telephone=no" />
+    <title>RIDER'S CHOICE - AI 바이크 추천 키오스크</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --neumorphic-bg: #e8ecf1;
+        --neumorphic-light: #ffffff;
+        --neumorphic-dark: #a8b5c7;
+        --neumorphic-primary: #6366f1;
+        --neumorphic-primary-dark: #4f46e5;
+        --neumorphic-accent: #8b5cf6;
+        --neumorphic-text: #1e293b;
+        --neumorphic-text-light: #64748b;
+        --neumorphic-success: #10b981;
+        --neumorphic-warning: #f59e0b;
+        --neumorphic-border: rgba(163, 177, 198, 0.2);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+        user-select: none;
+      }
+
+      body {
+        font-family: "Inter", "Noto Sans KR", sans-serif;
+        background: linear-gradient(135deg, #e8ecf1 0%, #f5f7fa 100%);
+        min-height: 100dvh;
+        overflow-x: hidden;
+        touch-action: pan-y;
+        position: relative;
+      }
+
+      /* 배경 데코레이션 */
+      body::before {
+        content: "";
+        position: fixed;
+        top: -50%;
+        right: -10%;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(
+          circle,
+          rgba(99, 102, 241, 0.1) 0%,
+          transparent 70%
+        );
+        border-radius: 50%;
+        z-index: 0;
+        pointer-events: none;
+        animation: float 20s ease-in-out infinite;
+      }
+
+      body::after {
+        content: "";
+        position: fixed;
+        bottom: -30%;
+        left: -10%;
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(
+          circle,
+          rgba(139, 92, 246, 0.08) 0%,
+          transparent 70%
+        );
+        border-radius: 50%;
+        z-index: 0;
+        pointer-events: none;
+        animation: float 15s ease-in-out infinite reverse;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translate(0, 0) rotate(0deg);
+        }
+        33% {
+          transform: translate(30px, -30px) rotate(5deg);
+        }
+        66% {
+          transform: translate(-20px, 20px) rotate(-5deg);
+        }
+      }
+
+      button,
+      a,
+      input,
+      label {
+        touch-action: manipulation;
+      }
+
+      img {
+        pointer-events: none;
+        -webkit-user-drag: none;
+        user-drag: none;
+      }
+
+      /* 뉴모피즘 그림자 */
+      .neumorphic-elevated {
+        background: var(--neumorphic-bg);
+        box-shadow: 12px 12px 24px var(--neumorphic-dark),
+          -12px -12px 24px var(--neumorphic-light);
+      }
+
+      .neumorphic-pressed {
+        background: var(--neumorphic-bg);
+        box-shadow: inset 6px 6px 12px var(--neumorphic-dark),
+          inset -6px -6px 12px var(--neumorphic-light);
+      }
+
+      /* 컨테이너 */
+      .app-container {
+        width: 100%;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: clamp(16px, 4vw, 48px);
+        min-height: 100dvh;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* 헤더 */
+      .app-header {
+        text-align: center;
+        margin-bottom: clamp(32px, 6vw, 64px);
+        padding: clamp(24px, 5vw, 48px);
+        border-radius: clamp(20px, 4vw, 40px);
+        background: var(--neumorphic-bg);
+        box-shadow: 16px 16px 32px var(--neumorphic-dark),
+          -16px -16px 32px var(--neumorphic-light);
+        position: relative;
+        overflow: hidden;
+        animation: slideDown 0.8s ease-out;
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .app-header::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+        animation: shimmer 3s infinite;
+      }
+
+      @keyframes shimmer {
+        0% {
+          left: -100%;
+        }
+        100% {
+          left: 100%;
+        }
+      }
+
+      .app-title {
+        font-size: clamp(32px, 7vw, 64px);
+        font-weight: 900;
+        background: linear-gradient(
+          135deg,
+          var(--neumorphic-primary) 0%,
+          var(--neumorphic-accent) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        letter-spacing: -0.03em;
+        margin-bottom: clamp(12px, 2vw, 20px);
+        position: relative;
+        z-index: 1;
+      }
+
+      .app-subtitle {
+        font-size: clamp(15px, 2.8vw, 22px);
+        color: var(--neumorphic-text-light);
+        font-weight: 500;
+        position: relative;
+        z-index: 1;
+      }
+
+      .app-badge {
+        display: inline-block;
+        margin-top: clamp(12px, 2vw, 16px);
+        padding: clamp(6px, 1vw, 10px) clamp(16px, 3vw, 24px);
+        background: linear-gradient(
+          135deg,
+          var(--neumorphic-primary) 0%,
+          var(--neumorphic-accent) 100%
+        );
+        color: white;
+        font-size: clamp(11px, 1.8vw, 14px);
+        font-weight: 700;
+        border-radius: clamp(20px, 3vw, 30px);
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        animation: pulse 2s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+          box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+        50% {
+          transform: scale(1.05);
+          box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+        }
+      }
+
+      /* 메인 키오스크 */
+      .kiosk-main {
+        border-radius: clamp(24px, 4vw, 48px);
+        overflow: hidden;
+        position: relative;
+        min-height: clamp(500px, 65vh, 700px);
+        animation: fadeInUp 0.8s ease-out 0.2s both;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .neumorphic-card {
+        background: var(--neumorphic-bg);
+        box-shadow: 20px 20px 40px var(--neumorphic-dark),
+          -20px -20px 40px var(--neumorphic-light);
+      }
+
+      /* 프로그레스 바 */
+      .progress-container {
+        width: 100%;
+        height: clamp(6px, 1.2vw, 10px);
+        background: var(--neumorphic-bg);
+        box-shadow: inset 3px 3px 6px var(--neumorphic-dark),
+          inset -3px -3px 6px var(--neumorphic-light);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .progress-bar {
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          var(--neumorphic-primary) 0%,
+          var(--neumorphic-accent) 100%
+        );
+        transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 0 20px rgba(99, 102, 241, 0.6);
+        position: relative;
+      }
+
+      .progress-bar::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.5),
+          transparent
+        );
+        animation: progressShimmer 1.5s infinite;
+      }
+
+      @keyframes progressShimmer {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(100%);
+        }
+      }
+
+      /* 콘텐츠 영역 */
+      .kiosk-content {
+        padding: clamp(28px, 6vw, 72px) clamp(24px, 5vw, 60px);
+      }
+
+      .step-section {
+        animation: stepFadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      @keyframes stepFadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(30px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .step-title {
+        font-size: clamp(22px, 4.5vw, 40px);
+        font-weight: 800;
+        color: var(--neumorphic-text);
+        text-align: center;
+        margin-bottom: clamp(32px, 6vw, 56px);
+        line-height: 1.3;
+        position: relative;
+      }
+
+      .step-title::after {
+        content: "";
+        position: absolute;
+        bottom: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: clamp(60px, 10vw, 100px);
+        height: 4px;
+        background: linear-gradient(
+          90deg,
+          var(--neumorphic-primary),
+          var(--neumorphic-accent)
+        );
+        border-radius: 2px;
+        animation: expandWidth 0.6s ease-out 0.3s both;
+      }
+
+      @keyframes expandWidth {
+        from {
+          width: 0;
+        }
+        to {
+          width: clamp(60px, 10vw, 100px);
+        }
+      }
+
+      /* 네비게이션 */
+      .step-nav-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: clamp(24px, 5vw, 48px);
+        gap: 16px;
+      }
+
+      .prev-btn {
+        display: flex;
+        align-items: center;
+        gap: clamp(6px, 1.5vw, 10px);
+        padding: clamp(12px, 2.5vw, 18px) clamp(20px, 3.5vw, 28px);
+        background: var(--neumorphic-bg);
+        color: var(--neumorphic-text-light);
+        border: none;
+        border-radius: clamp(14px, 2.5vw, 20px);
+        font-size: clamp(14px, 2.2vw, 17px);
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 8px 8px 16px var(--neumorphic-dark),
+          -8px -8px 16px var(--neumorphic-light);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .prev-btn::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        background: rgba(99, 102, 241, 0.1);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition: width 0.4s ease, height 0.4s ease;
+      }
+
+      .prev-btn:hover::before {
+        width: 200px;
+        height: 200px;
+      }
+
+      .prev-btn:active {
+        box-shadow: inset 4px 4px 8px var(--neumorphic-dark),
+          inset -4px -4px 8px var(--neumorphic-light);
+        transform: scale(0.97);
+      }
+
+      .prev-btn span {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* 라이센스 버튼 */
+      .license-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: clamp(20px, 4vw, 40px);
+      }
+
+      .license-btn {
+        padding: clamp(40px, 7vw, 64px) clamp(28px, 5vw, 48px);
+        background: var(--neumorphic-bg);
+        border: none;
+        border-radius: clamp(20px, 4vw, 32px);
+        cursor: pointer;
+        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 14px 14px 28px var(--neumorphic-dark),
+          -14px -14px 28px var(--neumorphic-light);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .license-btn::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+          135deg,
+          var(--neumorphic-primary) 0%,
+          var(--neumorphic-accent) 100%
+        );
+        opacity: 0;
+        transition: opacity 0.5s ease;
+        z-index: 0;
+      }
+
+      .license-btn:hover {
+        transform: translateY(-8px);
+      }
+
+      .license-btn:hover::before {
+        opacity: 0.15;
+      }
+
+      .license-btn:active {
+        transform: translateY(-4px) scale(0.98);
+        box-shadow: inset 7px 7px 14px var(--neumorphic-dark),
+          inset -7px -7px 14px var(--neumorphic-light);
+      }
+
+      .license-btn-content {
+        position: relative;
+        z-index: 1;
+      }
+
+      .license-icon {
+        font-size: clamp(56px, 12vw, 96px);
+        margin-bottom: clamp(16px, 3vw, 24px);
+        display: block;
+        transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+      }
+
+      .license-btn:hover .license-icon {
+        transform: scale(1.15) rotate(5deg);
+      }
+
+      .license-title {
+        font-size: clamp(20px, 3.5vw, 28px);
+        font-weight: 800;
+        color: var(--neumorphic-text);
+        margin-bottom: clamp(8px, 1.5vw, 14px);
+        line-height: 1.3;
+      }
+
+      .license-desc {
+        font-size: clamp(14px, 2.3vw, 17px);
+        color: var(--neumorphic-text-light);
+        font-weight: 600;
+      }
+
+      /* 스타일 카드 */
+      .style-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: clamp(20px, 4vw, 40px);
+      }
+
+      .style-card {
+        position: relative;
+        height: clamp(220px, 32vw, 320px);
+        border-radius: clamp(20px, 4vw, 32px);
+        overflow: hidden;
+        cursor: pointer;
+        background: var(--neumorphic-bg);
+        box-shadow: 14px 14px 28px var(--neumorphic-dark),
+          -14px -14px 28px var(--neumorphic-light);
+        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .style-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+          135deg,
+          var(--neumorphic-primary) 0%,
+          var(--neumorphic-accent) 100%
+        );
+        opacity: 0;
+        transition: opacity 0.5s ease;
+        z-index: 1;
+      }
+
+      .style-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 18px 18px 36px var(--neumorphic-dark),
+          -18px -18px 36px var(--neumorphic-light);
+      }
+
+      .style-card:hover::before {
+        opacity: 0.25;
+      }
+
+      .style-card:active {
+        transform: translateY(-4px) scale(1);
+      }
+
+      .style-card-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .style-card:hover .style-card-img {
+        transform: scale(1.1);
+      }
+
+      .style-card-content {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: clamp(24px, 5vw, 40px);
+        background: linear-gradient(
+          to top,
+          rgba(0, 0, 0, 0.95) 0%,
+          rgba(0, 0, 0, 0.7) 60%,
+          transparent 100%
+        );
+        z-index: 2;
+        transform: translateY(0);
+        transition: transform 0.4s ease;
+      }
+
+      .style-card:hover .style-card-content {
+        transform: translateY(-8px);
+      }
+
+      .style-card-title {
+        font-size: clamp(22px, 4vw, 32px);
+        font-weight: 800;
+        color: #ffffff;
+        margin-bottom: clamp(6px, 1.2vw, 10px);
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .style-card-desc {
+        font-size: clamp(14px, 2.2vw, 17px);
+        color: rgba(255, 255, 255, 0.9);
+        font-weight: 600;
+      }
+
+      /* 브랜드 그리드 */
+      .brand-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+        gap: clamp(14px, 2.5vw, 24px);
+        margin-bottom: clamp(32px, 5vw, 48px);
+      }
+
+      .brand-checkbox {
+        display: none;
+      }
+
+      .brand-label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: clamp(20px, 3.5vw, 32px) clamp(16px, 3vw, 24px);
+        background: var(--neumorphic-bg);
+        border-radius: clamp(16px, 3vw, 24px);
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 8px 8px 16px var(--neumorphic-dark),
+          -8px -8px 16px var(--neumorphic-light);
+        font-size: clamp(15px, 2.3vw, 18px);
+        font-weight: 700;
+        color: var(--neumorphic-text);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .brand-label::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        background: linear-gradient(
+          135deg,
+          var(--neumorphic-primary),
+          var(--neumorphic-accent)
+        );
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition: width 0.5s ease, height 0.5s ease;
+        z-index: 0;
+      }
+
+      .brand-checkbox:checked + .brand-label::before {
+        width: 300px;
+        height: 300px;
+      }
+
+      .brand-checkbox:checked + .brand-label {
+        color: #ffffff;
+        box-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.2),
+          inset -4px -4px 8px rgba(255, 255, 255, 0.1),
+          0 6px 16px rgba(99, 102, 241, 0.5);
+        transform: scale(1.05);
+      }
+
+      .brand-label span {
+        position: relative;
+        z-index: 1;
+      }
+
+      .brand-label:active {
+        transform: scale(0.98);
+      }
+
+      /* 예산 옵션 */
+      .section-container {
+        background: var(--neumorphic-bg);
+        border-radius: clamp(20px, 4vw, 32px);
+        padding: clamp(28px, 5vw, 40px);
+        box-shadow: inset 8px 8px 16px var(--neumorphic-dark),
+          inset -8px -8px 16px var(--neumorphic-light);
+      }
+
+      .section-label {
+        font-size: clamp(18px, 3vw, 24px);
+        font-weight: 800;
+        color: var(--neumorphic-text);
+        margin-bottom: clamp(16px, 3vw, 24px);
+        display: flex;
+        align-items: center;
+        gap: clamp(8px, 1.5vw, 12px);
+      }
+
+      .section-label::before {
+        content: "";
+        width: 4px;
+        height: clamp(20px, 3vw, 28px);
+        background: linear-gradient(
+          180deg,
+          var(--neumorphic-primary),
+          var(--neumorphic-accent)
+        );
+        border-radius: 2px;
+      }
+
+      .budget-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+        gap: clamp(14px, 2.5vw, 20px);
+        margin-bottom: clamp(28px, 4vw, 40px);
+      }
+
+      .budget-radio {
+        display: none;
+      }
+
+      .budget-label {
+        display: block;
+        padding: clamp(18px, 3vw, 26px) clamp(12px, 2vw, 16px);
+        background: var(--neumorphic-bg);
+        border-radius: clamp(14px, 2.5vw, 20px);
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 6px 6px 12px var(--neumorphic-dark),
+          -6px -6px 12px var(--neumorphic-light);
+        font-size: clamp(14px, 2.2vw, 17px);
+        font-weight: 700;
+        color: var(--neumorphic-text-light);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .budget-label::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+          135deg,
+          var(--neumorphic-primary),
+          var(--neumorphic-accent)
+        );
+        opacity: 0;
+        transition: opacity 0.4s ease;
+      }
+
+      .budget-radio:checked + .budget-label::before {
+        opacity: 1;
+      }
+
+      .budget-radio:checked + .budget-label {
+        color: #ffffff;
+        box-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.2),
+          inset -4px -4px 8px rgba(255, 255, 255, 0.1),
+          0 4px 12px rgba(99, 102, 241, 0.4);
+        transform: scale(1.03);
+      }
+
+      .budget-label span {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* 구매방식 */
+      .buying-options {
+        display: flex;
+        gap: clamp(16px, 3vw, 24px);
+        margin-top: clamp(24px, 4vw, 40px);
+      }
+
+      .buying-radio {
+        display: none;
+      }
+
+      .buying-label {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: clamp(12px, 2.5vw, 20px);
+        padding: clamp(20px, 3.5vw, 32px);
+        background: var(--neumorphic-bg);
+        border-radius: clamp(16px, 3vw, 24px);
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 8px 8px 16px var(--neumorphic-dark),
+          -8px -8px 16px var(--neumorphic-light);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .buying-label::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+          135deg,
+          var(--neumorphic-primary),
+          var(--neumorphic-accent)
+        );
+        opacity: 0;
+        transition: opacity 0.4s ease;
+      }
+
+      .buying-radio:checked + .buying-label::before {
+        opacity: 1;
+      }
+
+      .buying-radio:checked + .buying-label {
+        box-shadow: inset 4px 4px 8px rgba(0, 0, 0, 0.2),
+          inset -4px -4px 8px rgba(255, 255, 255, 0.1),
+          0 6px 16px rgba(99, 102, 241, 0.5);
+      }
+
+      .buying-label.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .buying-radio-icon {
+        width: clamp(24px, 4vw, 32px);
+        height: clamp(24px, 4vw, 32px);
+        border-radius: 50%;
+        border: 3px solid var(--neumorphic-text-light);
+        position: relative;
+        transition: all 0.4s ease;
+        flex-shrink: 0;
+        z-index: 1;
+      }
+
+      .buying-radio:checked + .buying-label .buying-radio-icon {
+        border-color: #ffffff;
+        background: #ffffff;
+      }
+
+      .buying-radio:checked + .buying-label .buying-radio-icon::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--neumorphic-primary);
+      }
+
+      .buying-label-text {
+        font-size: clamp(16px, 2.8vw, 20px);
+        font-weight: 700;
+        color: var(--neumorphic-text);
+        position: relative;
+        z-index: 1;
+      }
+
+      .buying-radio:checked + .buying-label .buying-label-text {
+        color: #ffffff;
+      }
+
+      /* 버튼 */
+      .btn-primary {
+        width: 100%;
+        padding: clamp(20px, 4vw, 32px);
+        background: linear-gradient(
+          135deg,
+          var(--neumorphic-primary) 0%,
+          var(--neumorphic-accent) 100%
+        );
+        color: #ffffff;
+        border: none;
+        border-radius: clamp(18px, 3vw, 28px);
+        font-size: clamp(18px, 3vw, 24px);
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 12px 24px rgba(99, 102, 241, 0.35),
+          0 6px 12px rgba(139, 92, 246, 0.25),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .btn-primary::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.4);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s ease, height 0.6s ease;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 16px 32px rgba(99, 102, 241, 0.4),
+          0 8px 16px rgba(139, 92, 246, 0.3),
+          inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      }
+
+      .btn-primary:active::before {
+        width: 400px;
+        height: 400px;
+      }
+
+      .btn-primary:active {
+        transform: translateY(-2px) scale(0.98);
+        box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.2),
+          0 4px 8px rgba(99, 102, 241, 0.3);
+      }
+
+      .btn-primary span {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* 결과 섹션 */
+      .results-header {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(20px, 4vw, 32px);
+        margin-bottom: clamp(32px, 5vw, 56px);
+        padding: clamp(24px, 5vw, 40px);
+        background: var(--neumorphic-bg);
+        border-radius: clamp(20px, 4vw, 32px);
+        box-shadow: 14px 14px 28px var(--neumorphic-dark),
+          -14px -14px 28px var(--neumorphic-light);
+        animation: slideIn 0.6s ease-out;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateX(-40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      @media (min-width: 768px) {
+        .results-header {
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: center;
+        }
+      }
+
+      .results-title {
+        font-size: clamp(28px, 5vw, 44px);
+        font-weight: 900;
+        color: var(--neumorphic-text);
+        display: flex;
+        align-items: center;
+        gap: clamp(12px, 2vw, 16px);
+      }
+
+      .results-title::before {
+        content: "🏍️";
+        font-size: clamp(32px, 6vw, 48px);
+      }
+
+      .btn-reset {
+        padding: clamp(14px, 2.5vw, 20px) clamp(24px, 4vw, 40px);
+        background: var(--neumorphic-bg);
+        color: var(--neumorphic-text);
+        border: none;
+        border-radius: clamp(14px, 2.5vw, 20px);
+        font-size: clamp(15px, 2.3vw, 18px);
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 8px 8px 16px var(--neumorphic-dark),
+          -8px -8px 16px var(--neumorphic-light);
+        display: flex;
+        align-items: center;
+        gap: clamp(8px, 1.5vw, 12px);
+        align-self: flex-start;
+      }
+
+      .btn-reset:hover {
+        transform: translateY(-2px);
+      }
+
+      .btn-reset:active {
+        transform: translateY(0) scale(0.98);
+        box-shadow: inset 4px 4px 8px var(--neumorphic-dark),
+          inset -4px -4px 8px var(--neumorphic-light);
+      }
+
+      .results-info {
+        font-size: clamp(13px, 2.2vw, 16px);
+        color: var(--neumorphic-text-light);
+        margin-bottom: clamp(20px, 4vw, 32px);
+        padding: clamp(16px, 3vw, 24px);
+        background: var(--neumorphic-bg);
+        border-radius: clamp(14px, 2.5vw, 20px);
+        box-shadow: inset 4px 4px 8px var(--neumorphic-dark),
+          inset -4px -4px 8px var(--neumorphic-light);
+        border-left: 4px solid var(--neumorphic-primary);
+      }
+
+      .results-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+        gap: clamp(24px, 5vw, 48px);
+      }
+
+      .bike-card {
+        background: var(--neumorphic-bg);
+        border-radius: clamp(20px, 4vw, 32px);
+        overflow: hidden;
+        box-shadow: 16px 16px 32px var(--neumorphic-dark),
+          -16px -16px 32px var(--neumorphic-light);
+        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        animation: cardAppear 0.6s ease-out both;
+      }
+
+      .bike-card:nth-child(1) {
+        animation-delay: 0.1s;
+      }
+      .bike-card:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .bike-card:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+      .bike-card:nth-child(4) {
+        animation-delay: 0.4s;
+      }
+      .bike-card:nth-child(5) {
+        animation-delay: 0.5s;
+      }
+      .bike-card:nth-child(6) {
+        animation-delay: 0.6s;
+      }
+
+      @keyframes cardAppear {
+        from {
+          opacity: 0;
+          transform: translateY(40px) scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .bike-card:hover {
+        transform: translateY(-12px) scale(1.02);
+        box-shadow: 20px 20px 40px var(--neumorphic-dark),
+          -20px -20px 40px var(--neumorphic-light);
+      }
+
+      .bike-card-img-container {
+        position: relative;
+        height: clamp(200px, 32vw, 300px);
+        overflow: hidden;
+        background: linear-gradient(135deg, #f0f4f8 0%, #e8ecf1 100%);
+      }
+
+      .bike-card-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .bike-card:hover .bike-card-img {
+        transform: scale(1.15) rotate(2deg);
+      }
+
+      .bike-card-category {
+        position: absolute;
+        top: clamp(16px, 3vw, 24px);
+        right: clamp(16px, 3vw, 24px);
+        padding: clamp(8px, 1.5vw, 12px) clamp(16px, 3vw, 24px);
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(12px);
+        color: #ffffff;
+        font-size: clamp(12px, 1.8vw, 15px);
+        font-weight: 700;
+        border-radius: clamp(8px, 1.5vw, 14px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      }
+
+      .bike-card-content {
+        padding: clamp(24px, 5vw, 40px);
+      }
+
+      .bike-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: clamp(12px, 2vw, 16px);
+        gap: 16px;
+      }
+
+      .bike-card-name {
+        font-size: clamp(20px, 3.5vw, 28px);
+        font-weight: 800;
+        color: var(--neumorphic-text);
+        line-height: 1.3;
+      }
+
+      .bike-card-brand {
+        font-size: clamp(14px, 2.2vw, 17px);
+        font-weight: 700;
+        color: var(--neumorphic-primary);
+        white-space: nowrap;
+      }
+
+      .bike-card-engine {
+        font-size: clamp(14px, 2.2vw, 17px);
+        color: var(--neumorphic-text-light);
+        margin-bottom: clamp(20px, 4vw, 32px);
+        font-weight: 600;
+      }
+
+      .bike-card-details {
+        padding-top: clamp(20px, 4vw, 32px);
+        border-top: 2px solid var(--neumorphic-border);
+      }
+
+      .bike-card-detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: clamp(12px, 2.5vw, 18px);
+      }
+
+      .bike-card-detail-label {
+        font-size: clamp(14px, 2.2vw, 17px);
+        color: var(--neumorphic-text-light);
+        font-weight: 600;
+      }
+
+      .bike-card-detail-value {
+        font-size: clamp(18px, 3vw, 24px);
+        font-weight: 800;
+        color: var(--neumorphic-text);
+      }
+
+      .bike-card-popularity-label {
+        color: var(--neumorphic-success);
+        font-weight: 800;
+      }
+
+      .bike-card-popularity-value {
+        color: var(--neumorphic-text);
+      }
+
+      .bike-card-source {
+        font-size: clamp(12px, 1.8vw, 14px);
+        color: var(--neumorphic-text-light);
+        text-align: right;
+        margin-top: clamp(8px, 1.5vw, 12px);
+        font-weight: 600;
+        font-style: italic;
+      }
+
+      /* 결과 없음 */
+      .no-results {
+        text-align: center;
+        padding: clamp(80px, 12vw, 160px) clamp(24px, 5vw, 48px);
+        background: var(--neumorphic-bg);
+        border-radius: clamp(24px, 5vw, 48px);
+        box-shadow: inset 12px 12px 24px var(--neumorphic-dark),
+          inset -12px -12px 24px var(--neumorphic-light);
+      }
+
+      .no-results-icon {
+        font-size: clamp(72px, 14vw, 120px);
+        margin-bottom: clamp(24px, 4vw, 40px);
+        animation: bounce 2s ease-in-out infinite;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-20px);
+        }
+      }
+
+      .no-results-title {
+        font-size: clamp(24px, 5vw, 40px);
+        font-weight: 800;
+        color: var(--neumorphic-text);
+        margin-bottom: clamp(12px, 2vw, 20px);
+      }
+
+      .no-results-desc {
+        font-size: clamp(16px, 2.8vw, 22px);
+        color: var(--neumorphic-text-light);
+        font-weight: 600;
+      }
+
+      /* 숨김 */
+      .hidden {
+        display: none !important;
+      }
+
+      /* iOS 안전 영역 */
+      @supports (padding: max(0px)) {
+        .app-container {
+          padding-left: max(clamp(16px, 4vw, 48px), env(safe-area-inset-left));
+          padding-right: max(
+            clamp(16px, 4vw, 48px),
+            env(safe-area-inset-right)
+          );
+          padding-bottom: max(
+            clamp(16px, 4vw, 48px),
+            env(safe-area-inset-bottom)
+          );
+        }
+      }
+
+      /* 가로 모드 최적화 */
+      @media (min-width: 1024px) and (orientation: landscape) {
+        .license-grid,
+        .style-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .brand-grid {
+          grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        }
+
+        .budget-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+
+        .results-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      /* 초대형 화면 */
+      @media (min-width: 1440px) {
+        .app-container {
+          max-width: 1600px;
+        }
+      }
+
+      /* 로딩 애니메이션 */
+      @keyframes loadingPulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.6;
+          transform: scale(0.98);
+        }
+      }
+
+      .loading {
+        animation: loadingPulse 1.8s ease-in-out infinite;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-container">
+      <!-- 헤더 -->
+      <header class="app-header">
+        <h1 class="app-title">RIDER'S CHOICE</h1>
+        <p class="app-subtitle">
+          당신의 라이프스타일에 딱 맞는 바이크를 찾아보세요
+        </p>
+        <span class="app-badge">✨ AI 기반 개인화 추천 시스템</span>
+      </header>
+
+      <!-- 메인 키오스크 -->
+      <main id="kiosk-main" class="kiosk-main neumorphic-card">
+        <!-- 프로그레스 바 -->
+        <div class="progress-container">
+          <div id="progress-bar" class="progress-bar" style="width: 25%"></div>
+        </div>
+
+        <div class="kiosk-content">
+          <!-- Step 1: 면허 선택 -->
+          <section id="step-1" class="step-section" data-step="1">
+            <h2 class="step-title">보유하고 계신 면허를 선택해주세요</h2>
+            <div class="license-grid">
+              <button class="license-btn" data-value="true">
+                <div class="license-btn-content">
+                  <span class="license-icon">🏍️</span>
+                  <div class="license-title">2종 소형 면허</div>
+                  <div class="license-desc">모든 배기량 운전 가능</div>
+                </div>
+              </button>
+              <button class="license-btn" data-value="false">
+                <div class="license-btn-content">
+                  <span class="license-icon">🛵</span>
+                  <div class="license-title">원동기 / 보통 면허</div>
+                  <div class="license-desc">125cc 미만 운전 가능</div>
+                </div>
+              </button>
+            </div>
+          </section>
+
+          <!-- Step 2: 라이딩 스타일 -->
+          <section id="step-2" class="step-section hidden" data-step="2">
+            <div class="step-nav-header">
+              <button class="prev-btn">
+                <span>←</span>
+                <span>이전</span>
+              </button>
+              <h2 class="step-title" style="margin: 0">
+                선호하는 라이딩 스타일은?
+              </h2>
+              <div style="width: 80px"></div>
+            </div>
+            <div class="style-grid">
+              <div class="style-card" data-style="그랜드투어">
+                <img
+                  src="https://placehold.co/600x400/334155/E0E7FF?text=Grand+Tourer"
+                  class="style-card-img"
+                  alt="투어러"
+                />
+                <div class="style-card-content">
+                  <h3 class="style-card-title">그랜드 투어</h3>
+                  <p class="style-card-desc">장거리 여행, 편안함</p>
+                </div>
+              </div>
+              <div class="style-card" data-style="스피드">
+                <img
+                  src="https://placehold.co/600x400/7F1D1D/FECACA?text=Speed"
+                  class="style-card-img"
+                  alt="스피드"
+                />
+                <div class="style-card-content">
+                  <h3 class="style-card-title">스피드 & 스포츠</h3>
+                  <p class="style-card-desc">짜릿한 속도감, 코너링</p>
+                </div>
+              </div>
+              <div class="style-card" data-style="오프로드_X스포츠">
+                <img
+                  src="https://placehold.co/600x400/14532D/D9F99D?text=Off-road"
+                  class="style-card-img"
+                  alt="오프로드"
+                />
+                <div class="style-card-content">
+                  <h3 class="style-card-title">오프로드 / X스포츠</h3>
+                  <p class="style-card-desc">비포장 도로, 모험</p>
+                </div>
+              </div>
+              <div class="style-card" data-style="감성_클래식">
+                <img
+                  src="https://placehold.co/600x400/78350F/FDE68A?text=Classic"
+                  class="style-card-img"
+                  alt="클래식"
+                />
+                <div class="style-card-content">
+                  <h3 class="style-card-title">감성 / 클래식</h3>
+                  <p class="style-card-desc">도심 주행, 레트로 스타일</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Step 3: 브랜드 선택 -->
+          <section id="step-3" class="step-section hidden" data-step="3">
+            <div class="step-nav-header">
+              <button class="prev-btn">
+                <span>←</span>
+                <span>이전</span>
+              </button>
+              <h2 class="step-title" style="margin: 0">
+                선호하는 브랜드 (다중 선택)
+              </h2>
+              <div style="width: 80px"></div>
+            </div>
+            <div id="brand-list-container" class="brand-grid"></div>
+            <button id="btn-brands-next" class="btn-primary">
+              <span>다음 단계로 →</span>
+            </button>
+          </section>
+
+          <!-- Step 4: 예산 및 조건 -->
+          <section id="step-4" class="step-section hidden" data-step="4">
+            <div class="step-nav-header">
+              <button class="prev-btn">
+                <span>←</span>
+                <span>이전</span>
+              </button>
+              <h2 class="step-title" style="margin: 0">
+                마지막! 예산과 조건을 설정하세요
+              </h2>
+              <div style="width: 80px"></div>
+            </div>
+
+            <div class="section-container">
+              <label class="section-label">예산 범위</label>
+              <div class="budget-grid" id="budget-options">
+                <div>
+                  <input
+                    type="radio"
+                    id="budget-all"
+                    name="budget"
+                    value="all"
+                    class="budget-radio"
+                    checked
+                  />
+                  <label for="budget-all" class="budget-label"
+                    ><span>상관 없음</span></label
+                  >
+                </div>
+                <div>
+                  <input
+                    type="radio"
+                    id="budget-500"
+                    name="budget"
+                    value="0-500"
+                    class="budget-radio"
+                  />
+                  <label for="budget-500" class="budget-label"
+                    ><span>500만원 이하</span></label
+                  >
+                </div>
+                <div>
+                  <input
+                    type="radio"
+                    id="budget-1000"
+                    name="budget"
+                    value="500-1000"
+                    class="budget-radio"
+                  />
+                  <label for="budget-1000" class="budget-label"
+                    ><span>500 ~ 1000만원</span></label
+                  >
+                </div>
+                <div>
+                  <input
+                    type="radio"
+                    id="budget-2000"
+                    name="budget"
+                    value="1000-2000"
+                    class="budget-radio"
+                  />
+                  <label for="budget-2000" class="budget-label"
+                    ><span>1000 ~ 2000만원</span></label
+                  >
+                </div>
+              </div>
+
+              <label class="section-label" style="margin-top: 32px"
+                >구매 방식</label
+              >
+              <div class="buying-options">
+                <div style="flex: 1">
+                  <input
+                    type="radio"
+                    id="buying-new"
+                    name="buying-type"
+                    value="new"
+                    class="buying-radio"
+                    checked
+                  />
+                  <label for="buying-new" class="buying-label">
+                    <span class="buying-radio-icon"></span>
+                    <span class="buying-label-text">신차 구매</span>
+                  </label>
+                </div>
+                <div style="flex: 1">
+                  <input
+                    type="radio"
+                    id="buying-used"
+                    name="buying-type"
+                    value="used"
+                    class="buying-radio"
+                    disabled
+                  />
+                  <label for="buying-used" class="buying-label disabled">
+                    <span class="buying-radio-icon"></span>
+                    <span class="buying-label-text">중고 (준비중)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <button
+              id="btn-show-results"
+              class="btn-primary"
+              style="margin-top: 40px"
+            >
+              <span>AI 추천 결과 보기 ✨</span>
+            </button>
+          </section>
+        </div>
+      </main>
+
+      <!-- 결과 섹션 -->
+      <section id="results-section" class="hidden">
+        <div class="results-header">
+          <h2 class="results-title">추천 바이크 리스트</h2>
+          <button id="btn-reset" class="btn-reset">
+            <span>🔄</span>
+            <span>처음부터 다시하기</span>
+          </button>
+        </div>
+        <p class="results-info">
+          ⭐ <strong>국토교통부 공식 등록 데이터</strong>를 기반으로 한 인기순
+          정렬입니다.
+        </p>
+
+        <div id="results-grid" class="results-grid"></div>
+
+        <div id="no-results" class="no-results hidden">
+          <div class="no-results-icon">🤔</div>
+          <h3 class="no-results-title">조건에 맞는 바이크가 없습니다</h3>
+          <p class="no-results-desc">
+            예산 범위를 넓히거나 브랜드를 추가해보세요
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      // ==========================================
+      // 🚀 2024-2025 최신 바이크 데이터베이스
+      // 국토교통부 등록 통계 + 실제 시장 데이터 기반
+      // ==========================================
+
+      let govData = [];
+      let bikeDatabase = [];
+
+      async function loadDataAndInitialize() {
+        try {
+          const response = await fetch("data/bike-gov-data.json");
+          if (!response.ok)
+            throw new Error(`HTTP error! status: ${response.status}`);
+          govData = await response.json();
+          console.log(
+            "✅ 국토교통부 데이터 로드 완료:",
+            govData.length,
+            "개 항목"
+          );
+        } catch (e) {
+          console.error(
+            "🚨 JSON 로드 실패! 확장된 데모 데이터로 시작합니다.",
+            e
+          );
+        }
+        initializeKiosk();
+      }
+
+      // ==========================================
+      // 📊 확장된 바이크 데이터베이스
+      // 실제 신차 가격 및 스펙 반영 (2024-2025)
+      // ==========================================
+      const rawBikeDatabase = [
+        // === HONDA (혼다) ===
+        {
+          id: 101,
+          brand: "Honda",
+          modelName: "Super Cub 110",
+          engineSize: 109,
+          category: "Classic",
+          price: 2650000,
+          maxPower: "8.0ps",
+          fuelEfficiency: "63.5km/L",
+          weight: "100kg",
+          features: ["공랭식", "4단변속", "경제성"],
+          imgUrl: "assets/images/honda_logo.png",
+          description: "전설적인 비즈니스 바이크, 뛰어난 연비",
+        },
+        {
+          id: 102,
+          brand: "Honda",
+          modelName: "Monkey 125",
+          engineSize: 124,
+          category: "Classic",
+          price: 4980000,
+          maxPower: "9.1ps",
+          fuelEfficiency: "70.5km/L",
+          weight: "104kg",
+          features: ["공랭식", "4단변속", "레트로감성"],
+          imgUrl: "assets/images/honda_logo.png",
+          description: "귀여운 외관의 클래식 미니바이크",
+        },
+        {
+          id: 103,
+          brand: "Honda",
+          modelName: "PCX 125",
+          engineSize: 124,
+          category: "Scooter",
+          price: 4370000,
+          maxPower: "12.5ps",
+          fuelEfficiency: "53km/L",
+          weight: "130kg",
+          features: ["수랭식", "스마트키", "아이들링스톱", "ABS"],
+          imgUrl: "assets/images/honda_logo.png",
+          description: "국내 1위 스쿠터, 출퇴근 최적화",
+        },
+        {
+          id: 104,
+          brand: "Honda",
+          modelName: "Forza 350",
+          engineSize: 330,
+          category: "Tourer",
+          price: 7500000,
+          maxPower: "28.8ps",
+          fuelEfficiency: "35km/L",
+          weight: "182kg",
+          features: ["수랭식", "TFT계기판", "트랙션컨트롤", "ABS"],
+          imgUrl: "assets/images/honda_logo.png",
+          description: "미들급 프리미엄 스쿠터",
+        },
+        {
+          id: 105,
+          brand: "Honda",
+          modelName: "CB300R",
+          engineSize: 286,
+          category: "Naked",
+          price: 6500000,
+          maxPower: "31ps",
+          fuelEfficiency: "38km/L",
+          weight: "144kg",
+          features: ["수랭식", "LED헤드라이트", "ABS"],
+          imgUrl: "assets/images/honda_logo.png",
+          description: "네오 스포츠 카페 디자인, 경량 네이키드",
+        },
+        {
+          id: 106,
+          brand: "Honda",
+          modelName: "CB500F",
+          engineSize: 471,
+          category: "Naked",
+          price: 8500000,
+          maxPower: "47ps",
+          fuelEfficiency: "30km/L",
+          weight: "189kg",
+          features: ["수랭식", "6단변속", "ABS"],
+          imgUrl: "assets/images/honda_logo.png",
+          description: "입문용 미들급 네이키드, 균형잡힌 성능",
+        },
+        {
+          id: 107,
+          brand: "Honda",
+          modelName: "CBR500R",
+          engineSize: 471,
+          category: "Sport",
+          price: 9300000,
+          maxPower: "47ps",
+          fuelEfficiency: "29km/L",
+          weight: "192kg",
+          features: ["수랭식", "풀카울", "ABS"],
+          imgUrl: "assets/images/honda_logo.png",
+          description: "입문용 스포츠바이크, 편안한 포지션",
+        },
+        {
+          id: 108,
+          brand: "Honda",
+          modelName: "CB650R",
+          engineSize: 649,
+          category: "Naked",
+          price: 11800000,
+          maxPower: "95ps",
+          fuelEfficiency: "25km/L",
+          weight: "202kg",
+          features: ["수랭식", "4기통", "ABS", "TFT계기판"],
+          imgUrl: "assets/images/honda_logo.png",
+          description: "미들급 4기통 네이키드, 고회전 감성",
+        },
+
+        // === YAMAHA (야마하) ===
+        {
+          id: 201,
+          brand: "Yamaha",
+          modelName: "NMAX 125",
+          engineSize: 125,
+          category: "Scooter",
+          price: 4680000,
+          maxPower: "12ps",
+          fuelEfficiency: "48km/L",
+          weight: "131kg",
+          features: [
+            "수랭식",
+            "스마트키",
+            "아이들링스톱",
+            "ABS",
+            "트랙션컨트롤",
+          ],
+          imgUrl: "assets/images/yamaha_logo.png",
+          description: "PCX의 강력한 라이벌, MAX 시리즈",
+        },
+        {
+          id: 202,
+          brand: "Yamaha",
+          modelName: "NMAX 155",
+          engineSize: 155,
+          category: "Scooter",
+          price: 5480000,
+          maxPower: "15ps",
+          fuelEfficiency: "42km/L",
+          weight: "135kg",
+          features: ["수랭식", "스마트키", "TFT계기판", "Y-Shift", "ABS"],
+          imgUrl: "assets/images/yamaha_logo.png",
+          description: "155cc 프리미엄 스쿠터",
+        },
+        {
+          id: 203,
+          brand: "Yamaha",
+          modelName: "YZF-R3",
+          engineSize: 321,
+          category: "Sport",
+          price: 7950000,
+          maxPower: "42ps",
+          fuelEfficiency: "32km/L",
+          weight: "169kg",
+          features: ["수랭식", "2기통", "슬리퍼클러치", "ABS"],
+          imgUrl: "assets/images/yamaha_logo.png",
+          description: "입문용 쿼터급 스포츠바이크 베스트셀러",
+        },
+        {
+          id: 204,
+          brand: "Yamaha",
+          modelName: "MT-03",
+          engineSize: 321,
+          category: "Naked",
+          price: 7450000,
+          maxPower: "42ps",
+          fuelEfficiency: "32km/L",
+          weight: "168kg",
+          features: ["수랭식", "2기통", "LED헤드라이트", "ABS"],
+          imgUrl: "assets/images/yamaha_logo.png",
+          description: "가성비 좋은 쿼터급 네이키드",
+        },
+        {
+          id: 205,
+          brand: "Yamaha",
+          modelName: "YZF-R7",
+          engineSize: 689,
+          category: "Sport",
+          price: 12800000,
+          maxPower: "73.4ps",
+          fuelEfficiency: "26km/L",
+          weight: "188kg",
+          features: ["수랭식", "CP2엔진", "ABS", "퀵시프터"],
+          imgUrl: "assets/images/yamaha_logo.png",
+          description: "미들급 슈퍼스포츠, R6 후속작",
+        },
+        {
+          id: 206,
+          brand: "Yamaha",
+          modelName: "MT-07",
+          engineSize: 689,
+          category: "Naked",
+          price: 10500000,
+          maxPower: "73ps",
+          fuelEfficiency: "27km/L",
+          weight: "184kg",
+          features: ["수랭식", "CP2엔진", "ABS"],
+          imgUrl: "assets/images/yamaha_logo.png",
+          description: "미들급 베스트셀러, 폭발적인 토크",
+        },
+        {
+          id: 207,
+          brand: "Yamaha",
+          modelName: "MT-09",
+          engineSize: 890,
+          category: "Naked",
+          price: 13500000,
+          maxPower: "119ps",
+          fuelEfficiency: "23km/L",
+          weight: "189kg",
+          features: [
+            "수랭식",
+            "CP3엔진",
+            "퀵시프터",
+            "TFT계기판",
+            "크루즈컨트롤",
+          ],
+          imgUrl: "assets/images/yamaha_logo.png",
+          description: "3기통 고성능 네이키드",
+        },
+        {
+          id: 208,
+          brand: "Yamaha",
+          modelName: "XSR700",
+          engineSize: 689,
+          category: "Classic",
+          price: 11200000,
+          maxPower: "73ps",
+          fuelEfficiency: "27km/L",
+          weight: "188kg",
+          features: ["수랭식", "레트로디자인", "ABS"],
+          imgUrl: "assets/images/yamaha_logo.png",
+          description: "스포츠 헤리티지, 클래식 감성",
+        },
+        {
+          id: 209,
+          brand: "Yamaha",
+          modelName: "TMAX 560",
+          engineSize: 562,
+          category: "Tourer",
+          price: 18500000,
+          maxPower: "48ps",
+          fuelEfficiency: "25km/L",
+          weight: "220kg",
+          features: ["수랭식", "TFT계기판", "크루즈컨트롤", "ABS"],
+          imgUrl: "assets/images/yamaha_logo.png",
+          description: "프리미엄 맥시스쿠터의 정점",
+        },
+        {
+          id: 210,
+          brand: "Yamaha",
+          modelName: "XMAX 300",
+          engineSize: 292,
+          category: "Tourer",
+          price: 8900000,
+          maxPower: "29ps",
+          fuelEfficiency: "32km/L",
+          weight: "179kg",
+          features: ["수랭식", "ABS", "트랙션컨트롤"],
+          imgUrl: "assets/images/yamaha_logo.png",
+          description: "도심형 맥시스쿠터",
+        },
+
+        // === BMW ===
+        {
+          id: 301,
+          brand: "BMW",
+          modelName: "G 310 R",
+          engineSize: 313,
+          category: "Naked",
+          price: 7500000,
+          maxPower: "34ps",
+          fuelEfficiency: "32km/L",
+          weight: "158kg",
+          features: ["수랭식", "ABS"],
+          imgUrl: "assets/images/bmw_logo.png",
+          description: "BMW 입문 모델, 독일 품질",
+        },
+        {
+          id: 302,
+          brand: "BMW",
+          modelName: "G 310 GS",
+          engineSize: 313,
+          category: "Multi-purpose",
+          price: 8200000,
+          maxPower: "34ps",
+          fuelEfficiency: "31km/L",
+          weight: "169kg",
+          features: ["수랭식", "ABS", "어드벤처"],
+          imgUrl: "assets/images/bmw_logo.png",
+          description: "입문용 어드벤처 투어러",
+        },
+        {
+          id: 303,
+          brand: "BMW",
+          modelName: "F 900 R",
+          engineSize: 895,
+          category: "Naked",
+          price: 16500000,
+          maxPower: "105ps",
+          fuelEfficiency: "25km/L",
+          weight: "211kg",
+          features: ["수랭식", "라이딩모드", "TFT계기판", "ABS"],
+          imgUrl: "assets/images/bmw_logo.png",
+          description: "미들급 투어링 네이키드",
+        },
+        {
+          id: 304,
+          brand: "BMW",
+          modelName: "R 1250 GS",
+          engineSize: 1254,
+          category: "Multi-purpose",
+          price: 32000000,
+          maxPower: "136ps",
+          fuelEfficiency: "22km/L",
+          weight: "249kg",
+          features: ["수평대향2기통", "어드벤처", "전자제어", "TFT계기판"],
+          imgUrl: "assets/images/bmw_logo.png",
+          description: "세계 1위 어드벤처 투어러",
+        },
+        {
+          id: 305,
+          brand: "BMW",
+          modelName: "S 1000 RR",
+          engineSize: 999,
+          category: "Sport",
+          price: 29500000,
+          maxPower: "207ps",
+          fuelEfficiency: "18km/L",
+          weight: "197kg",
+          features: ["수랭식", "4기통", "전자제어서스펜션", "윙렛"],
+          imgUrl: "assets/images/bmw_logo.png",
+          description: "리터급 슈퍼스포츠",
+        },
+
+        // === KAWASAKI (가와사키) ===
+        {
+          id: 401,
+          brand: "Kawasaki",
+          modelName: "Ninja 400",
+          engineSize: 399,
+          category: "Sport",
+          price: 9900000,
+          maxPower: "45ps",
+          fuelEfficiency: "30km/L",
+          weight: "168kg",
+          features: ["수랭식", "2기통", "슬리퍼클러치", "ABS"],
+          imgUrl: "assets/images/kawasaki_logo.png",
+          description: "쿼터급 최강자, 레이싱 DNA",
+        },
+        {
+          id: 402,
+          brand: "Kawasaki",
+          modelName: "Z400",
+          engineSize: 399,
+          category: "Naked",
+          price: 8900000,
+          maxPower: "45ps",
+          fuelEfficiency: "30km/L",
+          weight: "167kg",
+          features: ["수랭식", "2기통", "슬리퍼클러치", "ABS"],
+          imgUrl: "assets/images/kawasaki_logo.png",
+          description: "쿼터급 네이키드, 민첩한 핸들링",
+        },
+        {
+          id: 403,
+          brand: "Kawasaki",
+          modelName: "Ninja 650",
+          engineSize: 649,
+          category: "Sport",
+          price: 11800000,
+          maxPower: "68ps",
+          fuelEfficiency: "26km/L",
+          weight: "193kg",
+          features: ["수랭식", "2기통", "슬리퍼클러치", "ABS", "TFT계기판"],
+          imgUrl: "assets/images/kawasaki_logo.png",
+          description: "미들급 투어링 스포츠",
+        },
+        {
+          id: 404,
+          brand: "Kawasaki",
+          modelName: "Z650",
+          engineSize: 649,
+          category: "Naked",
+          price: 10500000,
+          maxPower: "68ps",
+          fuelEfficiency: "26km/L",
+          weight: "187kg",
+          features: ["수랭식", "2기통", "슬리퍼클러치", "ABS"],
+          imgUrl: "assets/images/kawasaki_logo.png",
+          description: "미들급 네이키드 스탠다드",
+        },
+        {
+          id: 405,
+          brand: "Kawasaki",
+          modelName: "Z900",
+          engineSize: 948,
+          category: "Naked",
+          price: 15500000,
+          maxPower: "125ps",
+          fuelEfficiency: "22km/L",
+          weight: "210kg",
+          features: ["수랭식", "4기통", "슬리퍼클러치", "ABS", "TFT계기판"],
+          imgUrl: "assets/images/kawasaki_logo.png",
+          description: "고성능 네이키드, 4기통 감성",
+        },
+        {
+          id: 406,
+          brand: "Kawasaki",
+          modelName: "Versys 650",
+          engineSize: 649,
+          category: "Multi-purpose",
+          price: 12800000,
+          maxPower: "67ps",
+          fuelEfficiency: "25km/L",
+          weight: "216kg",
+          features: ["수랭식", "2기통", "ABS", "어드벤처"],
+          imgUrl: "assets/images/kawasaki_logo.png",
+          description: "올라운드 투어러",
+        },
+
+        // === SUZUKI (스즈키) ===
+        {
+          id: 501,
+          brand: "Suzuki",
+          modelName: "GSX-R125",
+          engineSize: 124,
+          category: "Sport",
+          price: 5180000,
+          maxPower: "15ps",
+          fuelEfficiency: "41km/L",
+          weight: "135kg",
+          features: ["수랭식", "키리스시스템", "2채널ABS", "LCD계기판"],
+          imgUrl: "assets/images/suzuki_logo.png",
+          description: "125cc 최고출력 스포츠바이크",
+        },
+        {
+          id: 502,
+          brand: "Suzuki",
+          modelName: "GSX-S125",
+          engineSize: 124,
+          category: "Naked",
+          price: 4190000,
+          maxPower: "15ps",
+          fuelEfficiency: "41km/L",
+          weight: "133kg",
+          features: ["수랭식", "LED헤드라이트", "ABS"],
+          imgUrl: "assets/images/suzuki_logo.png",
+          description: "125cc 고출력 네이키드",
+        },
+        {
+          id: 503,
+          brand: "Suzuki",
+          modelName: "GSX250R",
+          engineSize: 248,
+          category: "Sport",
+          price: 6200000,
+          maxPower: "25ps",
+          fuelEfficiency: "38km/L",
+          weight: "178kg",
+          features: ["수랭식", "2기통", "ABS"],
+          imgUrl: "assets/images/suzuki_logo.png",
+          description: "입문용 쿼터급 스포츠",
+        },
+        {
+          id: 504,
+          brand: "Suzuki",
+          modelName: "GSX-S1000GT",
+          engineSize: 999,
+          category: "Tourer",
+          price: 21500000,
+          maxPower: "152ps",
+          fuelEfficiency: "20km/L",
+          weight: "226kg",
+          features: [
+            "수랭식",
+            "4기통",
+            "전자제어",
+            "크루즈컨트롤",
+            "TFT계기판",
+          ],
+          imgUrl: "assets/images/suzuki_logo.png",
+          description: "리터급 스포츠 투어러",
+        },
+        {
+          id: 505,
+          brand: "Suzuki",
+          modelName: "GSX1300R Hayabusa",
+          engineSize: 1340,
+          category: "Sport",
+          price: 28000000,
+          maxPower: "190ps",
+          fuelEfficiency: "18km/L",
+          weight: "264kg",
+          features: ["수랭식", "4기통", "전자제어", "공기역학"],
+          imgUrl: "assets/images/suzuki_logo.png",
+          description: "전설의 하야부사, 최고속 킹",
+        },
+        {
+          id: 506,
+          brand: "Suzuki",
+          modelName: "V-Strom 650",
+          engineSize: 645,
+          category: "Multi-purpose",
+          price: 12200000,
+          maxPower: "71ps",
+          fuelEfficiency: "25km/L",
+          weight: "216kg",
+          features: ["수랭식", "V트윈", "ABS", "어드벤처"],
+          imgUrl: "assets/images/suzuki_logo.png",
+          description: "미들급 어드벤처 투어러",
+        },
+
+        // === KTM ===
+        {
+          id: 601,
+          brand: "KTM",
+          modelName: "Duke 200",
+          engineSize: 199,
+          category: "Naked",
+          price: 5500000,
+          maxPower: "25ps",
+          fuelEfficiency: "35km/L",
+          weight: "159kg",
+          features: ["수랭식", "단기통", "ABS"],
+          imgUrl: "assets/images/ktm_logo.png",
+          description: "입문용 경량 네이키드",
+        },
+        {
+          id: 602,
+          brand: "KTM",
+          modelName: "Duke 390",
+          engineSize: 373,
+          category: "Naked",
+          price: 7800000,
+          maxPower: "43ps",
+          fuelEfficiency: "30km/L",
+          weight: "167kg",
+          features: ["수랭식", "단기통", "TFT계기판", "라이딩모드", "ABS"],
+          imgUrl: "assets/images/ktm_logo.png",
+          description: "쿼터급 스트리트파이터",
+        },
+        {
+          id: 603,
+          brand: "KTM",
+          modelName: "RC 390",
+          engineSize: 373,
+          category: "Sport",
+          price: 8500000,
+          maxPower: "43ps",
+          fuelEfficiency: "29km/L",
+          weight: "170kg",
+          features: ["수랭식", "단기통", "TFT계기판", "풀카울", "ABS"],
+          imgUrl: "assets/images/ktm_logo.png",
+          description: "쿼터급 레이싱 스포츠",
+        },
+        {
+          id: 604,
+          brand: "KTM",
+          modelName: "390 Adventure",
+          engineSize: 373,
+          category: "Multi-purpose",
+          price: 9200000,
+          maxPower: "43ps",
+          fuelEfficiency: "28km/L",
+          weight: "177kg",
+          features: ["수랭식", "단기통", "TFT계기판", "어드벤처", "ABS"],
+          imgUrl: "assets/images/ktm_logo.png",
+          description: "쿼터급 어드벤처",
+        },
+        {
+          id: 605,
+          brand: "KTM",
+          modelName: "790 Duke",
+          engineSize: 799,
+          category: "Naked",
+          price: 14500000,
+          maxPower: "105ps",
+          fuelEfficiency: "24km/L",
+          weight: "169kg",
+          features: ["수랭식", "2기통", "TFT계기판", "퀵시프터", "ABS"],
+          imgUrl: "assets/images/ktm_logo.png",
+          description: "미들급 고성능 네이키드",
+        },
+
+        // === DUCATI (두카티) ===
+        {
+          id: 701,
+          brand: "Ducati",
+          modelName: "Scrambler Icon",
+          engineSize: 803,
+          category: "Classic",
+          price: 16000000,
+          maxPower: "73ps",
+          fuelEfficiency: "24km/L",
+          weight: "189kg",
+          features: ["공랭식", "L트윈", "ABS", "레트로"],
+          imgUrl: "assets/images/ducati_logo.png",
+          description: "이탈리안 스크램블러",
+        },
+        {
+          id: 702,
+          brand: "Ducati",
+          modelName: "Monster",
+          engineSize: 937,
+          category: "Naked",
+          price: 19800000,
+          maxPower: "111ps",
+          fuelEfficiency: "22km/L",
+          weight: "188kg",
+          features: ["수랭식", "L트윈", "TFT계기판", "전자제어", "ABS"],
+          imgUrl: "assets/images/ducati_logo.png",
+          description: "아이코닉 네이키드",
+        },
+        {
+          id: 703,
+          brand: "Ducati",
+          modelName: "Panigale V2",
+          engineSize: 955,
+          category: "Sport",
+          price: 28500000,
+          maxPower: "155ps",
+          fuelEfficiency: "18km/L",
+          weight: "200kg",
+          features: ["수랭식", "L트윈", "전자제어서스펜션", "TFT계기판"],
+          imgUrl: "assets/images/ducati_logo.png",
+          description: "미들급 슈퍼바이크",
+        },
+        {
+          id: 704,
+          brand: "Ducati",
+          modelName: "Multistrada V2",
+          engineSize: 937,
+          category: "Multi-purpose",
+          price: 26500000,
+          maxPower: "113ps",
+          fuelEfficiency: "21km/L",
+          weight: "225kg",
+          features: ["수랭식", "L트윈", "전자제어", "TFT계기판", "어드벤처"],
+          imgUrl: "assets/images/ducati_logo.png",
+          description: "프리미엄 어드벤처 투어러",
+        },
+
+        // === ROYAL ENFIELD (로얄 엔필드) ===
+        {
+          id: 801,
+          brand: "Royal Enfield",
+          modelName: "Classic 350",
+          engineSize: 349,
+          category: "Classic",
+          price: 5800000,
+          maxPower: "20.2ps",
+          fuelEfficiency: "35km/L",
+          weight: "195kg",
+          features: ["공랭식", "단기통", "레트로", "ABS"],
+          imgUrl: "assets/images/royalenfield_logo.png",
+          description: "클래식 크루저, 빈티지 감성",
+        },
+        {
+          id: 802,
+          brand: "Royal Enfield",
+          modelName: "Hunter 350",
+          engineSize: 349,
+          category: "Classic",
+          price: 5200000,
+          maxPower: "20.2ps",
+          fuelEfficiency: "36km/L",
+          weight: "181kg",
+          features: ["공랭식", "단기통", "로드스터", "ABS"],
+          imgUrl: "assets/images/royalenfield_logo.png",
+          description: "모던 클래식 로드스터",
+        },
+        {
+          id: 803,
+          brand: "Royal Enfield",
+          modelName: "Meteor 350",
+          engineSize: 349,
+          category: "Cruiser",
+          price: 5600000,
+          maxPower: "20.2ps",
+          fuelEfficiency: "35km/L",
+          weight: "191kg",
+          features: ["공랭식", "단기통", "크루저", "ABS"],
+          imgUrl: "assets/images/royalenfield_logo.png",
+          description: "입문용 크루저",
+        },
+        {
+          id: 804,
+          brand: "Royal Enfield",
+          modelName: "Interceptor 650",
+          engineSize: 648,
+          category: "Classic",
+          price: 9200000,
+          maxPower: "47ps",
+          fuelEfficiency: "28km/L",
+          weight: "202kg",
+          features: ["공랭식", "2기통", "레트로", "ABS"],
+          imgUrl: "assets/images/royalenfield_logo.png",
+          description: "미들급 클래식 트윈",
+        },
+
+        // === BENELLI (베넬리) ===
+        {
+          id: 901,
+          brand: "Benelli",
+          modelName: "TNT 125",
+          engineSize: 124,
+          category: "Naked",
+          price: 4190000,
+          maxPower: "11.5ps",
+          fuelEfficiency: "40km/L",
+          weight: "133kg",
+          features: ["수랭식", "단기통", "LED헤드라이트"],
+          imgUrl: "assets/images/benelli_logo.png",
+          description: "이탈리안 디자인 125cc",
+        },
+        {
+          id: 902,
+          brand: "Benelli",
+          modelName: "TRK 502",
+          engineSize: 500,
+          category: "Multi-purpose",
+          price: 8900000,
+          maxPower: "47ps",
+          fuelEfficiency: "26km/L",
+          weight: "235kg",
+          features: ["수랭식", "2기통", "어드벤처", "ABS"],
+          imgUrl: "assets/images/benelli_logo.png",
+          description: "가성비 미들급 어드벤처",
+        },
+
+        // === HARLEY-DAVIDSON (할리데이비슨) ===
+        {
+          id: 1001,
+          brand: "Harley-Davidson",
+          modelName: "Street 500",
+          engineSize: 494,
+          category: "Cruiser",
+          price: 11500000,
+          maxPower: "34ps",
+          fuelEfficiency: "24km/L",
+          weight: "217kg",
+          features: ["수랭식", "V트윈", "ABS", "크루저"],
+          imgUrl: "assets/images/harley_logo.png",
+          description: "할리 입문 모델",
+        },
+        {
+          id: 1002,
+          brand: "Harley-Davidson",
+          modelName: "Iron 883",
+          engineSize: 883,
+          category: "Cruiser",
+          price: 16800000,
+          maxPower: "50ps",
+          fuelEfficiency: "20km/L",
+          weight: "247kg",
+          features: ["공랭식", "V트윈", "ABS", "스포스터"],
+          imgUrl: "assets/images/harley_logo.png",
+          description: "아이코닉 스포스터",
+        },
+        {
+          id: 1003,
+          brand: "Harley-Davidson",
+          modelName: "Fat Boy",
+          engineSize: 1868,
+          category: "Cruiser",
+          price: 32500000,
+          maxPower: "93ps",
+          fuelEfficiency: "17km/L",
+          weight: "317kg",
+          features: ["공랭식", "밀워키8", "전자제어", "크루저"],
+          imgUrl: "assets/images/harley_logo.png",
+          description: "헤비급 크루저",
+        },
+        // === CFMOTO (씨에프모토) ===
+        {
+          id: 1101,
+          brand: "CFMOTO",
+          modelName: "450SR",
+          engineSize: 449,
+          category: "Sport",
+          price: 7490000,
+          maxPower: "46.9ps",
+          fuelEfficiency: "28km/L",
+          weight: "172kg",
+          features: ["수랭식", "2기통", "윙렛", "TFT계기판", "ABS"],
+          imgUrl: "assets/images/cfmoto_logo.png",
+          description: "쿼터급 최강 가성비 슈퍼스포츠, 윙렛 탑재",
+        },
+        {
+          id: 1102,
+          brand: "CFMOTO",
+          modelName: "800MT",
+          engineSize: 799,
+          category: "Multi-purpose",
+          price: 13990000,
+          maxPower: "89ps",
+          fuelEfficiency: "24km/L",
+          weight: "210kg",
+          features: [
+            "수랭식",
+            "2기통",
+            "어드벤처",
+            "TFT계기판",
+            "크루즈컨트롤",
+          ],
+          imgUrl: "assets/images/cfmoto_logo.png",
+          description: "가성비 미들급 어드벤처 투어러",
+        },
+        {
+          id: 1103,
+          brand: "CFMOTO",
+          modelName: "300NK",
+          engineSize: 292,
+          category: "Naked",
+          price: 5200000,
+          maxPower: "29ps",
+          fuelEfficiency: "32km/L",
+          weight: "165kg",
+          features: ["수랭식", "단기통", "LED헤드라이트", "ABS"],
+          imgUrl: "assets/images/cfmoto_logo.png",
+          description: "입문용 네이키드, 높은 가성비",
+        },
+        {
+          id: 1104,
+          brand: "CFMOTO",
+          modelName: "650NK",
+          engineSize: 649,
+          category: "Naked",
+          price: 8900000,
+          maxPower: "61ps",
+          fuelEfficiency: "26km/L",
+          weight: "196kg",
+          features: ["수랭식", "2기통", "TFT계기판", "ABS"],
+          imgUrl: "assets/images/cfmoto_logo.png",
+          description: "미들급 네이키드, 실용성 강조",
+        },
+        {
+          id: 1105,
+          brand: "CFMOTO",
+          modelName: "650MT",
+          engineSize: 649,
+          category: "Multi-purpose",
+          price: 9500000,
+          maxPower: "61ps",
+          fuelEfficiency: "25km/L",
+          weight: "213kg",
+          features: ["수랭식", "2기통", "어드벤처", "TFT계기판", "ABS"],
+          imgUrl: "assets/images/cfmoto_logo.png",
+          description: "가성비 미들급 투어러",
+        },
+
+        // === TRIUMPH (트라이엄프) ===
+        {
+          id: 1201,
+          brand: "Triumph",
+          modelName: "Speed 400",
+          engineSize: 398,
+          category: "Classic",
+          price: 7200000,
+          maxPower: "40ps",
+          fuelEfficiency: "30km/L",
+          weight: "170kg",
+          features: ["공랭식", "단기통", "레트로", "ABS"],
+          imgUrl: "assets/images/triumph_logo.png",
+          description: "모던 클래식 로드스터, 영국 감성",
+        },
+        {
+          id: 1202,
+          brand: "Triumph",
+          modelName: "Scrambler 400 X",
+          engineSize: 398,
+          category: "Classic",
+          price: 7800000,
+          maxPower: "40ps",
+          fuelEfficiency: "29km/L",
+          weight: "180kg",
+          features: ["공랭식", "단기통", "스크램블러", "ABS"],
+          imgUrl: "assets/images/triumph_logo.png",
+          description: "올로드 스크램블러, 영국 DNA",
+        },
+        {
+          id: 1203,
+          brand: "Triumph",
+          modelName: "Trident 660",
+          engineSize: 660,
+          category: "Naked",
+          price: 11500000,
+          maxPower: "81ps",
+          fuelEfficiency: "26km/L",
+          weight: "189kg",
+          features: ["수랭식", "3기통", "TFT계기판", "라이딩모드", "ABS"],
+          imgUrl: "assets/images/triumph_logo.png",
+          description: "트리플 엔진의 짜릿한 성능",
+        },
+        {
+          id: 1204,
+          brand: "Triumph",
+          modelName: "Street Triple 765 RS",
+          engineSize: 765,
+          category: "Naked",
+          price: 18500000,
+          maxPower: "123ps",
+          fuelEfficiency: "23km/L",
+          weight: "166kg",
+          features: ["수랭식", "3기통", "TFT계기판", "퀵시프터", "전자제어"],
+          imgUrl: "assets/images/triumph_logo.png",
+          description: "하이퍼 네이키드, 초경량",
+        },
+        {
+          id: 1205,
+          brand: "Triumph",
+          modelName: "Bonneville T100",
+          engineSize: 900,
+          category: "Classic",
+          price: 16200000,
+          maxPower: "65ps",
+          fuelEfficiency: "25km/L",
+          weight: "228kg",
+          features: ["수랭식", "2기통", "레트로", "ABS"],
+          imgUrl: "assets/images/triumph_logo.png",
+          description: "아이코닉 클래식, 영국 정통성",
+        },
+        {
+          id: 1206,
+          brand: "Triumph",
+          modelName: "Bonneville Bobber",
+          engineSize: 1200,
+          category: "Cruiser",
+          price: 23800000,
+          maxPower: "77ps",
+          fuelEfficiency: "21km/L",
+          weight: "228kg",
+          features: ["수랭식", "2기통", "바버", "ABS"],
+          imgUrl: "assets/images/triumph_logo.png",
+          description: "커스텀 바버 스타일",
+        },
+        {
+          id: 1207,
+          brand: "Triumph",
+          modelName: "Tiger 900 GT Pro",
+          engineSize: 888,
+          category: "Multi-purpose",
+          price: 20950000,
+          maxPower: "95ps",
+          fuelEfficiency: "24km/L",
+          weight: "201kg",
+          features: ["수랭식", "3기통", "어드벤처", "TFT계기판", "전자제어"],
+          imgUrl: "assets/images/triumph_logo.png",
+          description: "프리미엄 어드벤처 투어러",
+        },
+        {
+          id: 1208,
+          brand: "Triumph",
+          modelName: "Scrambler 1200 XC",
+          engineSize: 1200,
+          category: "Classic",
+          price: 23500000,
+          maxPower: "90ps",
+          fuelEfficiency: "22km/L",
+          weight: "207kg",
+          features: ["수랭식", "2기통", "스크램블러", "전자제어"],
+          imgUrl: "assets/images/triumph_logo.png",
+          description: "오센틱 스크램블러, 본격 오프로드",
+        },
+
+        // === MOTO GUZZI (모토구찌) ===
+        {
+          id: 1301,
+          brand: "Moto Guzzi",
+          modelName: "V7 Stone",
+          engineSize: 853,
+          category: "Classic",
+          price: 15800000,
+          maxPower: "65ps",
+          fuelEfficiency: "24km/L",
+          weight: "224kg",
+          features: ["공랭식", "V트윈", "레트로", "ABS"],
+          imgUrl: "assets/images/motoguzzi_logo.png",
+          description: "이탈리안 클래식, V트윈 감성",
+        },
+        {
+          id: 1302,
+          brand: "Moto Guzzi",
+          modelName: "V7 Special",
+          engineSize: 853,
+          category: "Classic",
+          price: 17200000,
+          maxPower: "65ps",
+          fuelEfficiency: "24km/L",
+          weight: "224kg",
+          features: ["공랭식", "V트윈", "레트로", "ABS", "크롬마감"],
+          imgUrl: "assets/images/motoguzzi_logo.png",
+          description: "프리미엄 클래식, 크롬 디테일",
+        },
+        {
+          id: 1303,
+          brand: "Moto Guzzi",
+          modelName: "V85 TT",
+          engineSize: 853,
+          category: "Multi-purpose",
+          price: 19500000,
+          maxPower: "80ps",
+          fuelEfficiency: "23km/L",
+          weight: "229kg",
+          features: ["공랭식", "V트윈", "어드벤처", "TFT계기판", "ABS"],
+          imgUrl: "assets/images/motoguzzi_logo.png",
+          description: "클래식 어드벤처, 독특한 개성",
+        },
+        {
+          id: 1304,
+          brand: "Moto Guzzi",
+          modelName: "V100 Mandello",
+          engineSize: 1042,
+          category: "Tourer",
+          price: 26500000,
+          maxPower: "115ps",
+          fuelEfficiency: "20km/L",
+          weight: "245kg",
+          features: [
+            "수랭식",
+            "V트윈",
+            "전자제어",
+            "TFT계기판",
+            "크루즈컨트롤",
+          ],
+          imgUrl: "assets/images/motoguzzi_logo.png",
+          description: "차세대 스포츠 투어러",
+        },
+
+        // === APRILIA (아프릴리아) ===
+        {
+          id: 1401,
+          brand: "Aprilia",
+          modelName: "RS 125",
+          engineSize: 124,
+          category: "Sport",
+          price: 6200000,
+          maxPower: "15ps",
+          fuelEfficiency: "38km/L",
+          weight: "138kg",
+          features: ["단기통", "풀카울", "레이싱", "ABS"],
+          imgUrl: "assets/images/aprilia_logo.png",
+          description: "125cc 풀스펙 레이싱 스포츠",
+        },
+        {
+          id: 1402,
+          brand: "Aprilia",
+          modelName: "RS4 125",
+          engineSize: 124,
+          category: "Sport",
+          price: 6500000,
+          maxPower: "15ps",
+          fuelEfficiency: "37km/L",
+          weight: "140kg",
+          features: ["단기통", "풀카울", "레이싱DNA", "ABS"],
+          imgUrl: "assets/images/aprilia_logo.png",
+          description: "MotoGP 레플리카 디자인",
+        },
+        {
+          id: 1403,
+          brand: "Aprilia",
+          modelName: "SR GT 125",
+          engineSize: 124,
+          category: "Scooter",
+          price: 5550000,
+          maxPower: "11ps",
+          fuelEfficiency: "42km/L",
+          weight: "155kg",
+          features: ["수랭식", "ABS", "스포츠스쿠터"],
+          imgUrl: "assets/images/aprilia_logo.png",
+          description: "레이싱 DNA 스포츠 스쿠터",
+        },
+        {
+          id: 1404,
+          brand: "Aprilia",
+          modelName: "RS 660",
+          engineSize: 659,
+          category: "Sport",
+          price: 15800000,
+          maxPower: "100ps",
+          fuelEfficiency: "24km/L",
+          weight: "183kg",
+          features: ["수랭식", "2기통", "전자제어", "TFT계기판", "퀵시프터"],
+          imgUrl: "assets/images/aprilia_logo.png",
+          description: "미들급 슈퍼스포츠, 레이싱 기술",
+        },
+        {
+          id: 1405,
+          brand: "Aprilia",
+          modelName: "Tuono 660",
+          engineSize: 659,
+          category: "Naked",
+          price: 14800000,
+          maxPower: "100ps",
+          fuelEfficiency: "24km/L",
+          weight: "183kg",
+          features: ["수랭식", "2기통", "전자제어", "TFT계기판", "라이딩모드"],
+          imgUrl: "assets/images/aprilia_logo.png",
+          description: "미들급 네이키드, 펀 라이딩",
+        },
+        {
+          id: 1406,
+          brand: "Aprilia",
+          modelName: "RSV4",
+          engineSize: 1099,
+          category: "Sport",
+          price: 32500000,
+          maxPower: "217ps",
+          fuelEfficiency: "17km/L",
+          weight: "199kg",
+          features: [
+            "수랭식",
+            "V4엔진",
+            "전자제어서스펜션",
+            "윙렛",
+            "MotoGP기술",
+          ],
+          imgUrl: "assets/images/aprilia_logo.png",
+          description: "리터급 슈퍼바이크, MotoGP 기술",
+        },
+        {
+          id: 1407,
+          brand: "Aprilia",
+          modelName: "Tuareg 660",
+          engineSize: 659,
+          category: "Multi-purpose",
+          price: 16500000,
+          maxPower: "80ps",
+          fuelEfficiency: "23km/L",
+          weight: "204kg",
+          features: ["수랭식", "2기통", "어드벤처", "TFT계기판", "오프로드"],
+          imgUrl: "assets/images/aprilia_logo.png",
+          description: "미들급 어드벤처, 오프로드 성능",
+        },
+
+        // === INDIAN (인디언) ===
+        {
+          id: 1501,
+          brand: "Indian",
+          modelName: "Scout Bobber",
+          engineSize: 1133,
+          category: "Cruiser",
+          price: 19800000,
+          maxPower: "100ps",
+          fuelEfficiency: "19km/L",
+          weight: "255kg",
+          features: ["수랭식", "V트윈", "바버", "ABS"],
+          imgUrl: "assets/images/indian_logo.png",
+          description: "아메리칸 바버 스타일",
+        },
+        {
+          id: 1502,
+          brand: "Indian",
+          modelName: "Scout Sixty",
+          engineSize: 999,
+          category: "Cruiser",
+          price: 16500000,
+          maxPower: "78ps",
+          fuelEfficiency: "20km/L",
+          weight: "246kg",
+          features: ["수랭식", "V트윈", "크루저", "ABS"],
+          imgUrl: "assets/images/indian_logo.png",
+          description: "입문용 아메리칸 크루저",
+        },
+        {
+          id: 1503,
+          brand: "Indian",
+          modelName: "Chief Dark Horse",
+          engineSize: 1890,
+          category: "Cruiser",
+          price: 28500000,
+          maxPower: "94ps",
+          fuelEfficiency: "17km/L",
+          weight: "309kg",
+          features: ["공랭식", "V트윈", "크루저", "ABS"],
+          imgUrl: "assets/images/indian_logo.png",
+          description: "헤비급 다크 크루저",
+        },
+        {
+          id: 1504,
+          brand: "Indian",
+          modelName: "Challenger",
+          engineSize: 1768,
+          category: "Tourer",
+          price: 38500000,
+          maxPower: "122ps",
+          fuelEfficiency: "16km/L",
+          weight: "375kg",
+          features: ["수랭식", "V트윈", "투어러", "TFT계기판", "크루즈컨트롤"],
+          imgUrl: "assets/images/indian_logo.png",
+          description: "프리미엄 배거, 장거리 투어링",
+        },
+        {
+          id: 1505,
+          brand: "Indian",
+          modelName: "FTR 1200",
+          engineSize: 1203,
+          category: "Naked",
+          price: 22800000,
+          maxPower: "123ps",
+          fuelEfficiency: "18km/L",
+          weight: "230kg",
+          features: ["수랭식", "V트윈", "플랫트랙", "전자제어", "TFT계기판"],
+          imgUrl: "assets/images/indian_logo.png",
+          description: "플랫트랙 레이서 스타일",
+        },
+
+        // === CAN-AM SPYDER (캔암 스파이더) ===
+        {
+          id: 1601,
+          brand: "Can-Am",
+          modelName: "Ryker 600",
+          engineSize: 600,
+          category: "Multi-purpose",
+          price: 12500000,
+          maxPower: "47ps",
+          fuelEfficiency: "26km/L",
+          weight: "272kg",
+          features: ["수랭식", "2기통", "3륜", "VSS안정성제어"],
+          imgUrl: "assets/images/canam_logo.png",
+          description: "입문용 3륜 로드스터",
+        },
+        {
+          id: 1602,
+          brand: "Can-Am",
+          modelName: "Ryker 900",
+          engineSize: 900,
+          category: "Multi-purpose",
+          price: 16800000,
+          maxPower: "82ps",
+          fuelEfficiency: "22km/L",
+          weight: "286kg",
+          features: ["수랭식", "3기통", "3륜", "VSS안정성제어", "크루즈컨트롤"],
+          imgUrl: "assets/images/canam_logo.png",
+          description: "고성능 3륜 로드스터",
+        },
+        {
+          id: 1603,
+          brand: "Can-Am",
+          modelName: "Spyder F3",
+          engineSize: 1330,
+          category: "Tourer",
+          price: 28500000,
+          maxPower: "115ps",
+          fuelEfficiency: "19km/L",
+          weight: "430kg",
+          features: ["수랭식", "3기통", "3륜", "전자제어", "TFT계기판"],
+          imgUrl: "assets/images/canam_logo.png",
+          description: "프리미엄 3륜 투어러",
+        },
+        {
+          id: 1604,
+          brand: "Can-Am",
+          modelName: "Spyder RT",
+          engineSize: 1330,
+          category: "Tourer",
+          price: 38500000,
+          maxPower: "115ps",
+          fuelEfficiency: "18km/L",
+          weight: "486kg",
+          features: [
+            "수랭식",
+            "3기통",
+            "3륜",
+            "오디오",
+            "TFT계기판",
+            "크루즈컨트롤",
+          ],
+          imgUrl: "assets/images/canam_logo.png",
+          description: "럭셔리 3륜 그랜드 투어러",
+        },
+        {
+          id: 1605,
+          brand: "Can-Am",
+          modelName: "Spyder F3-S",
+          engineSize: 1330,
+          category: "Sport",
+          price: 32500000,
+          maxPower: "115ps",
+          fuelEfficiency: "19km/L",
+          weight: "408kg",
+          features: ["수랭식", "3기통", "3륜", "스포츠세팅", "전자제어"],
+          imgUrl: "assets/images/canam_logo.png",
+          description: "스포츠 3륜, 민첩한 핸들링",
+        },
+      ];
+
+      // 나머지 JavaScript 코드는 이전과 동일하게 유지
+      // (DOM 캐싱, 상태 관리, 함수들...)
+
+      const dom = {
+        mainKiosk: document.getElementById("kiosk-main"),
+        progressBar: document.getElementById("progress-bar"),
+        sections: document.querySelectorAll(".step-section"),
+        resultsSection: document.getElementById("results-section"),
+        resultsGrid: document.getElementById("results-grid"),
+        noResults: document.getElementById("no-results"),
+        brandListContainer: document.getElementById("brand-list-container"),
+        licenseBtns: document.querySelectorAll(".license-btn"),
+        styleCards: document.querySelectorAll(".style-card"),
+        prevBtns: document.querySelectorAll(".prev-btn"),
+        btnBrandsNext: document.getElementById("btn-brands-next"),
+        btnShowResults: document.getElementById("btn-show-results"),
+        btnReset: document.getElementById("btn-reset"),
+      };
+
+      const state = {
+        step: 1,
+        preferences: {
+          hasLicense: null,
+          style: null,
+          brands: [],
+          budget: "all",
+          buyingType: "new",
+        },
+      };
+
+      function initializeKiosk() {
+        bikeDatabase = rawBikeDatabase.map((bike) => {
+          const demoCodeMatch = bike.modelName.match(/\d+/g);
+          const demoCode = demoCodeMatch
+            ? demoCodeMatch.join("")
+            : bike.modelName.replace(/[^a-zA-Z]/g, "").toLowerCase();
+
+          const govStats = govData.find((g) => {
+            const govModel = String(g["모델명"]).replace(/[^a-zA-Z0-9]/g, "");
+            const demoModel = String(demoCode).replace(/[^a-zA-Z0-9]/g, "");
+            return govModel.includes(demoModel) || demoModel.includes(govModel);
+          });
+
+          const regCount = govStats
+            ? govStats["등록대수"]
+            : Math.floor(Math.random() * 5000) + 100;
+
+          return {
+            ...bike,
+            regCount: regCount,
+            dataSource: govStats ? "국토교통부" : "예상치",
+            popularityScore: regCount > 0 ? Math.log10(regCount + 1) * 10 : 0,
+          };
+        });
+
+        goToStep(1);
+      }
+
+      function goToStep(targetStep) {
+        state.step = targetStep;
+        const progress = (targetStep / 4) * 100;
+        dom.progressBar.style.width = `${progress}%`;
+
+        dom.sections.forEach((section) => {
+          const sectionStep = parseInt(section.dataset.step);
+          if (sectionStep === targetStep) {
+            section.classList.remove("hidden");
+          } else {
+            section.classList.add("hidden");
+          }
+        });
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function renderBrandList() {
+        const validBikes = bikeDatabase.filter((bike) => {
+          if (!state.preferences.hasLicense && bike.engineSize >= 125)
+            return false;
+          return true;
+        });
+
+        const brands = [...new Set(validBikes.map((b) => b.brand))].sort();
+
+        dom.brandListContainer.innerHTML = `
+                <div>
+                    <input type="checkbox" id="brand-all" value="all" class="brand-checkbox js-brand-check">
+                    <label for="brand-all" class="brand-label"><span>전체 선택</span></label>
+                </div>
+            `;
+
+        brands.forEach((brand, index) => {
+          dom.brandListContainer.innerHTML += `
+                    <div>
+                        <input type="checkbox" id="brand-${index}" value="${brand}" class="brand-checkbox js-brand-check">
+                        <label for="brand-${index}" class="brand-label"><span>${brand}</span></label>
+                    </div>
+                `;
+        });
+
+        attachBrandCheckboxListeners();
+      }
+
+      function attachBrandCheckboxListeners() {
+        const checkboxes = document.querySelectorAll(".js-brand-check");
+        checkboxes.forEach((cb) => {
+          cb.addEventListener("change", (e) => {
+            const val = e.target.value;
+            const isChecked = e.target.checked;
+
+            if (val === "all") {
+              checkboxes.forEach((item) => {
+                if (item.value !== "all") item.checked = isChecked;
+              });
+            } else {
+              if (!isChecked) {
+                document.querySelector(
+                  '.js-brand-check[value="all"]'
+                ).checked = false;
+              }
+            }
+          });
+        });
+      }
+
+      function getRecommendations() {
+        const { hasLicense, style, brands, budget, buyingType } =
+          state.preferences;
+
+        const styleMap = {
+          그랜드투어: ["Tourer", "Cruiser", "Multi-purpose"],
+          스피드: ["Sport", "Naked"],
+          오프로드_X스포츠: ["Multi-purpose"],
+          감성_클래식: ["Classic", "Scooter", "Cruiser"],
+        };
+
+        const budgetMap = {
+          all: { min: 0, max: Infinity },
+          "0-500": { min: 0, max: 5000000 },
+          "500-1000": { min: 5000000, max: 10000000 },
+          "1000-2000": { min: 10000000, max: 20000000 },
+        };
+
+        const budgetRange = budgetMap[budget] || budgetMap.all;
+
+        let filteredBikes = bikeDatabase.filter((bike) => {
+          if (!hasLicense && bike.engineSize >= 125) return false;
+          const targetCats = styleMap[style] || [];
+          if (!targetCats.includes(bike.category)) return false;
+          if (brands.length > 0 && !brands.includes(bike.brand)) return false;
+          if (buyingType === "new") {
+            if (bike.price < budgetRange.min || bike.price > budgetRange.max)
+              return false;
+          }
+          return true;
+        });
+
+        filteredBikes.sort((a, b) => b.popularityScore - a.popularityScore);
+        return filteredBikes;
+      }
+
+      function showResults() {
+        const results = getRecommendations();
+
+        dom.mainKiosk.classList.add("hidden");
+        dom.resultsSection.classList.remove("hidden");
+        dom.resultsGrid.innerHTML = "";
+
+        if (results.length === 0) {
+          dom.noResults.classList.remove("hidden");
+        } else {
+          dom.noResults.classList.add("hidden");
+          results.forEach((bike) => {
+            const html = `
+                        <div class="bike-card">
+                            <div class="bike-card-img-container">
+                                <img src="${bike.imgUrl}" alt="${
+              bike.modelName
+            }" class="bike-card-img">
+                                <div class="bike-card-category">${
+                                  bike.category
+                                }</div>
+                            </div>
+                            <div class="bike-card-content">
+                                <div class="bike-card-header">
+                                    <h3 class="bike-card-name">${
+                                      bike.modelName
+                                    }</h3>
+                                    <span class="bike-card-brand">${
+                                      bike.brand
+                                    }</span>
+                                </div>
+                                <p class="bike-card-engine">${
+                                  bike.engineSize
+                                }cc • ${bike.maxPower} • ${bike.weight}</p>
+                                <p style="font-size: clamp(12px, 2vw, 14px); color: var(--neumorphic-text-light); margin-bottom: clamp(16px, 3vw, 20px);">${
+                                  bike.description
+                                }</p>
+                                <div class="bike-card-details">
+                                    <div class="bike-card-detail-row">
+                                        <span class="bike-card-detail-label">신차가격</span>
+                                        <span class="bike-card-detail-value">${bike.price.toLocaleString()}원</span>
+                                    </div>
+                                    <div class="bike-card-detail-row">
+                                        <span class="bike-card-detail-label">연비</span>
+                                        <span class="bike-card-detail-value" style="font-size: clamp(14px, 2.2vw, 18px);">${
+                                          bike.fuelEfficiency
+                                        }</span>
+                                    </div>
+                                    <div class="bike-card-detail-row">
+                                        <span class="bike-card-detail-label bike-card-popularity-label">인기(등록대수)</span>
+                                        <span class="bike-card-detail-value bike-card-popularity-value">${bike.regCount.toLocaleString()}건</span>
+                                    </div>
+                                    <div style="margin-top: clamp(12px, 2vw, 16px); padding-top: clamp(12px, 2vw, 16px); border-top: 1px solid var(--neumorphic-border);">
+                                        ${bike.features
+                                          .map(
+                                            (feature) =>
+                                              `<span style="display: inline-block; padding: 4px 10px; background: var(--neumorphic-bg); border-radius: 12px; font-size: clamp(11px, 1.8vw, 13px); margin: 4px 4px 0 0; color: var(--neumorphic-text-light); box-shadow: inset 2px 2px 4px var(--neumorphic-dark), inset -2px -2px 4px var(--neumorphic-light);">${feature}</span>`
+                                          )
+                                          .join("")}
+                                    </div>
+                                    <div class="bike-card-source">데이터 출처: ${
+                                      bike.dataSource
+                                    }</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+            dom.resultsGrid.insertAdjacentHTML("beforeend", html);
+          });
+        }
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // 이벤트 리스너
+      dom.licenseBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.value === "true";
+          state.preferences.hasLicense = val;
+          renderBrandList();
+          goToStep(2);
+        });
+      });
+
+      dom.styleCards.forEach((card) => {
+        card.addEventListener("click", () => {
+          state.preferences.style = card.dataset.style;
+          goToStep(3);
+        });
+      });
+
+      dom.btnBrandsNext.addEventListener("click", () => {
+        const checkedBoxes = document.querySelectorAll(
+          ".js-brand-check:checked"
+        );
+        const selectedBrands = [];
+        checkedBoxes.forEach((cb) => {
+          if (cb.value !== "all") selectedBrands.push(cb.value);
+        });
+        state.preferences.brands = selectedBrands;
+        goToStep(4);
+      });
+
+      dom.btnShowResults.addEventListener("click", () => {
+        const budgetRadio = document.querySelector(
+          'input[name="budget"]:checked'
+        );
+        const buyingRadio = document.querySelector(
+          'input[name="buying-type"]:checked'
+        );
+        if (budgetRadio) state.preferences.budget = budgetRadio.value;
+        if (buyingRadio) state.preferences.buyingType = buyingRadio.value;
+        showResults();
+      });
+
+      dom.prevBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (state.step > 1) goToStep(state.step - 1);
+        });
+      });
+
+      dom.btnReset.addEventListener("click", () => {
+        state.step = 1;
+        state.preferences = {
+          hasLicense: null,
+          style: null,
+          brands: [],
+          budget: "all",
+          buyingType: "new",
+        };
+        dom.resultsSection.classList.add("hidden");
+        dom.mainKiosk.classList.remove("hidden");
+        document.querySelector(
+          'input[name="budget"][value="all"]'
+        ).checked = true;
+        goToStep(1);
+      });
+
+      loadDataAndInitialize();
+    </script>
+  </body>
+</html>
